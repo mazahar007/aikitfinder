@@ -218,6 +218,7 @@ export default async function DealPage({ params }: PageProps<"/deals/[slug]">) {
         <Section id="sources" title="Sources and verification">
           <SourcesList
             sources={deal.sources}
+            about={`Deal: ${deal.title}`}
             verification={deal.verification}
             lastVerifiedAt={deal.lastVerifiedAt}
             updatedAt={deal.updatedAt}

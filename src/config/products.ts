@@ -42,15 +42,16 @@ export const products = {
   },
 } as const;
 
-/** Top-level paths that belong to the parent site. Everything else that is not AutoFlow is Directory. */
-export const parentPaths = [
-  "about",
-  "contact",
-  "privacy",
-  "terms",
-  "editorial-policy",
-  "account",
-] as const;
+/**
+ * Top-level paths that keep the parent site's own look. The homepage (`/`) is
+ * always parent. Every other page outside the AutoFlow workspace uses the one
+ * shared site header and footer (SiteChrome) and the Directory's theme, so the
+ * company, account-entry and AutoFlow landing pages share one theme choice.
+ */
+export const parentPaths = ["account"] as const;
+
+/** The AutoFlow workspace keeps its own studio look; the /autoflow landing page uses the shared chrome. */
+export const autoflowWorkspacePrefix = "/autoflow/";
 
 export function productForPath(pathname: string): ProductId {
   if (
@@ -58,6 +59,6 @@ export function productForPath(pathname: string): ProductId {
     parentPaths.some((p) => pathname === `/${p}` || pathname.startsWith(`/${p}/`))
   )
     return "parent";
-  if (pathname === "/autoflow" || pathname.startsWith("/autoflow/")) return "autoflow";
+  if (pathname.startsWith(autoflowWorkspacePrefix)) return "autoflow";
   return "directory";
 }

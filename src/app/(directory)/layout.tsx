@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { CompareTray } from "@/components/compare/compare-tray";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { SiteChrome } from "@/components/directory/SiteChrome";
 import { PointerSpotlight } from "@/components/motion/pointer-spotlight";
 import { ProductScope } from "@/components/product/product-scope";
 import { products } from "@/config/products";
@@ -17,18 +16,15 @@ export const metadata: Metadata = {
 };
 
 /**
- * AI Tools Directory shell: its own header, search, footer and compare tray.
- * Nothing here is shared with the parent site or AutoFlow except the account.
+ * AI Tools Directory: the site's one shared header and footer (SiteChrome) and the
+ * compare tray. The pages keep their live data and behaviour; their colours come from
+ * the shared site palette (data-product="directory" in globals.css).
  */
 export default function DirectoryLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <ProductScope product="directory" />
-      <SiteHeader />
-      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-        {children}
-      </main>
-      <SiteFooter />
+      <SiteChrome>{children}</SiteChrome>
       <PointerSpotlight />
       {/* Reads the URL (to hide itself on /compare), so it streams in. */}
       <Suspense fallback={null}>

@@ -593,6 +593,7 @@ export default async function ToolPage({ params }: PageProps<"/tools/[slug]">) {
           <Section id="sources" title="Sources and verification">
             <SourcesList
               sources={tool.sources}
+              about={`Tool: ${tool.name}`}
               verification={tool.verification}
               lastVerifiedAt={tool.lastVerifiedAt}
               updatedAt={tool.updatedAt}

@@ -5,6 +5,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { themeInitScript } from "@/components/theme/theme-script";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
+import "@/components/directory/directory.css";
 
 // Self-hosted at build time by next/font: no runtime request to Google and
 // no layout shift while the font loads.

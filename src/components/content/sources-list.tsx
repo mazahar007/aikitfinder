@@ -11,6 +11,7 @@ export function SourcesList({
   lastVerifiedAt,
   updatedAt,
   isSample = false,
+  about,
 }: {
   sources: Source[];
   verification: VerificationStatus;
@@ -18,7 +19,10 @@ export function SourcesList({
   updatedAt: string;
   /** Fictional sample record: never shown as verified. */
   isSample?: boolean;
+  /** What the page is about ("Tool: Name"), prefilled in the contact form's report. */
+  about?: string;
 }) {
+  const report = `/contact?topic=outdated${about ? `&about=${encodeURIComponent(about)}` : ""}`;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -49,7 +53,7 @@ export function SourcesList({
         <p className="text-sm text-muted-foreground">No sources have been added yet.</p>
       )}
       <Link
-        href="/contact"
+        href={report}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-primary hover:underline"
       >
         <FlagIcon className="size-4" aria-hidden="true" />

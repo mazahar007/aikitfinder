@@ -2,17 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { FlaskConicalIcon, InfoIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 
-import { LevelBadge, SampleBadge } from "@/components/content/badges";
 import { GuideCard } from "@/components/content/cards";
-import { PromptCard, TestedBadge } from "@/components/content/prompt-card";
-import { PromptPlayground } from "@/components/content/prompt-playground";
+import { PromptCard } from "@/components/content/prompt-card";
 import { ToolLogo } from "@/components/content/tool-logo";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
-import { Container } from "@/components/layout/container";
-import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/lib/content/labels";
+import { PromptFiller } from "@/components/directory/pages/PromptFiller";
+import { SampleBadge } from "@/components/directory/ToolCard";
+import { Breadcrumbs, Card, Pill, SampleNotice } from "@/components/directory/ui";
+import { formatDate, skillLevelLabel } from "@/lib/content/labels";
 import {
   getAllCategories,
   getGuides,
@@ -42,18 +40,20 @@ export async function generateMetadata({
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="border-t pt-8">
-      <h2
-        id={`${id}-heading`}
-        className="text-xl font-bold tracking-tight text-heading sm:text-2xl"
-      >
+    <section id={id} aria-labelledby={`${id}-heading`} style={{ scrollMarginTop: 96 }}>
+      <h2 id={`${id}-heading`} className="mb-4 text-2xl font-light tracking-tight">
         {title}
       </h2>
-      <div className="mt-4">{children}</div>
+      {children}
     </section>
   );
 }
 
+/**
+ * One prompt: the site package's layout (fill-in-the-blanks, "Works with", "Source and
+ * review" in a side column) with every live detail: categories, tags, all checked tools,
+ * author, origin, review date and the tested state.
+ */
 export default async function PromptPage({ params }: PageProps<"/prompts/[slug]">) {
   const { slug } = await params;
   const prompt = await getPrompt(slug);
@@ -81,184 +81,195 @@ export default async function PromptPage({ params }: PageProps<"/prompts/[slug]"
   const relatedWithTools = await Promise.all(
     related.map(async (p) => ({ prompt: p, names: await toolNames(p.toolSlugs) })),
   );
+  const tested = prompt.tested && !prompt.isSample;
+  const report = `/contact?topic=outdated&about=${encodeURIComponent(`Prompt: ${prompt.title}`)}`;
 
   return (
-    <Container className="py-8 sm:py-12">
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Prompts", href: "/prompts" },
-          { label: prompt.title },
-        ]}
-      />
-      <header className="mt-4 max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight text-heading sm:text-h1">
-          {prompt.title}
-        </h1>
-        <p className="mt-2 text-lead text-muted-foreground">{prompt.useCase}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <LevelBadge level={prompt.skillLevel} />
-          <TestedBadge tested={prompt.tested} sample={prompt.isSample} />
-          {categoryNames.map((c) => (
-            <Link key={c.slug} href={`/categories/${c.slug}`}>
-              <Badge variant="info">{c.name.replace(/^AI /, "")}</Badge>
-            </Link>
-          ))}
-          {prompt.tags.slice(0, 4).map((tag) => (
-            <Badge key={tag} variant="neutral">
-              {tag}
-            </Badge>
-          ))}
-          {prompt.isSample ? <SampleBadge /> : null}
-        </div>
-      </header>
-
-      {prompt.isSample ? (
-        <p className="mt-6 flex items-start gap-2 rounded-md border border-warning/40 bg-warning-tint px-4 py-3 text-sm">
-          <FlaskConicalIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-          <span>
-            <strong className="font-semibold text-warning">Sample prompt:</strong> it is written for
-            this prototype and uses fictional tools. It has not been run against a real tool.
-          </span>
-        </p>
-      ) : null}
-
-      <div className="mt-8 max-w-4xl space-y-10">
-        <div id="use">
-          <PromptPlayground text={prompt.text} variables={prompt.variables} />
-        </div>
-
-        <Section id="how" title="How to use it">
-          <ol className="space-y-3">
-            {prompt.instructions.map((step, i) => (
-              <li key={step} className="flex gap-3">
-                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-learn text-xs font-bold text-learn-foreground">
-                  {i + 1}
-                </span>
-                <span className="pt-0.5">{step}</span>
-              </li>
+    <>
+      <section className="mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 lg:pt-12">
+        <Breadcrumbs
+          items={[
+            { label: "Directory", href: "/directory" },
+            { label: "Prompts", href: "/prompts" },
+            { label: prompt.title },
+          ]}
+        />
+        <div className="mt-6 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Pill tone="cyan">Prompt</Pill>
+            <Pill>{skillLevelLabel[prompt.skillLevel]}</Pill>
+            <Pill tone={tested ? "green" : "amber"}>{tested ? "Tested" : "Not tested yet"}</Pill>
+            {categoryNames.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/categories/${c.slug}`}
+                className="inline-flex min-h-7 items-center rounded-full border border-[var(--d-border)] px-2.5 text-xs text-[var(--d-muted)] hover:border-[var(--d-cyan)] hover:text-[var(--d-text)]"
+              >
+                {c.name.replace(/^AI /, "")}
+              </Link>
             ))}
-          </ol>
-        </Section>
-
-        <Section id="expect" title="What to expect">
-          <p>{prompt.expectedOutput}</p>
-          {prompt.exampleOutput ? (
-            <figure className="mt-4 rounded-md border border-dashed bg-card p-4">
-              <figcaption className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                <InfoIcon className="size-3.5" aria-hidden="true" />
-                Illustrative example, not a guaranteed result
-              </figcaption>
-              <pre className="mt-2 overflow-x-auto font-mono text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-                {prompt.exampleOutput}
-              </pre>
-            </figure>
-          ) : null}
-          {prompt.caveats ? (
-            <p className="mt-4 text-sm">
-              <span className="font-semibold text-heading">Watch out:</span>{" "}
-              <span className="text-muted-foreground">{prompt.caveats}</span>
-            </p>
-          ) : null}
-        </Section>
-
-        <Section id="tools" title="Works with">
-          {tools.length ? (
-            <ul className="flex flex-wrap gap-3">
-              {tools.map((t) => (
-                <li key={t.slug}>
-                  <Link
-                    href={`/tools/${t.slug}`}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-3 text-sm font-medium hover:border-primary"
-                  >
-                    <ToolLogo name={t.name} className="size-7 text-[11px]" />
-                    {t.name}
-                  </Link>
+            {prompt.isSample ? <SampleBadge /> : null}
+          </div>
+          <h1 className="text-4xl leading-[1.1] font-light tracking-tight sm:text-5xl">
+            {prompt.title}
+          </h1>
+          <p className="max-w-2xl text-lg text-[var(--d-muted)]">{prompt.useCase}</p>
+          {prompt.tags.length ? (
+            <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
+              {prompt.tags.map((tag) => (
+                <li key={tag}>
+                  <Pill>#{tag}</Pill>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-muted-foreground">
-              We haven’t confirmed which tools this suits, so none are listed.
-            </p>
-          )}
-          <p className="mt-3 text-sm text-muted-foreground">
-            Only tools we have checked are listed. The prompt may work in others, but we can’t say
-            so yet.
-          </p>
-        </Section>
+          ) : null}
+          {prompt.isSample ? (
+            <SampleNotice>
+              Sample prompt written for this prototype. It uses fictional tools and has not been run
+              against a real tool.
+            </SampleNotice>
+          ) : null}
+        </div>
+      </section>
 
-        {relatedGuides.length ? (
-          <Section id="guides" title="Related guides">
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {relatedGuides.slice(0, 2).map((g) => (
-                <li key={g.slug}>
-                  <GuideCard guide={g} />
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-24 sm:px-6 lg:grid-cols-[1fr_18rem]">
+        <div className="min-w-0 space-y-12">
+          <div id="use">
+            <PromptFiller text={prompt.text} variables={prompt.variables} />
+          </div>
+
+          <Section id="how" title="How to use it">
+            <ol className="space-y-3">
+              {prompt.instructions.map((step, i) => (
+                <li key={step} className="flex gap-3">
+                  <span className="dir-mono grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--d-cyan-soft)] text-xs text-[var(--d-cyan-text)]">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5 text-[var(--d-muted)]">{step}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </Section>
-        ) : null}
 
-        <Section id="source" title="Source and review">
-          <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Author
-              </dt>
-              <dd className="mt-1">{prompt.author}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Origin
-              </dt>
-              <dd className="mt-1">{prompt.originNote}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Last reviewed
-              </dt>
-              <dd className="mt-1">
-                {prompt.lastReviewedAt ? formatDate(prompt.lastReviewedAt) : "Not reviewed yet"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Tested
-              </dt>
-              <dd className="mt-1">
-                {prompt.tested && !prompt.isSample
-                  ? "Yes, someone ran it and checked the result."
-                  : "Not tested yet."}
-              </dd>
-            </div>
-          </dl>
-          <Link
-            href="/contact"
-            className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
-          >
-            Report a problem with this prompt
-          </Link>
-        </Section>
+          <Section id="expect" title="What to expect">
+            <Card className="space-y-3 p-5">
+              <p>{prompt.expectedOutput}</p>
+              {prompt.exampleOutput ? (
+                <figure className="rounded-xl border border-dashed border-[var(--d-border-strong)] p-4">
+                  <figcaption className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[var(--d-faint)] uppercase">
+                    <InfoIcon className="size-3.5" aria-hidden="true" />
+                    Illustrative example, not a guaranteed result
+                  </figcaption>
+                  <pre className="dir-mono mt-2 overflow-x-auto text-sm leading-relaxed whitespace-pre-wrap">
+                    {prompt.exampleOutput}
+                  </pre>
+                </figure>
+              ) : null}
+              {prompt.caveats ? (
+                <p className="text-sm">
+                  <span className="font-medium text-[var(--d-amber)]">Watch out: </span>
+                  <span className="text-[var(--d-muted)]">{prompt.caveats}</span>
+                </p>
+              ) : null}
+            </Card>
+          </Section>
+
+          {relatedGuides.length ? (
+            <Section id="guides" title="Related guides">
+              <ul className="grid gap-4 md:grid-cols-2">
+                {relatedGuides.slice(0, 2).map((g) => (
+                  <li key={g.slug}>
+                    <GuideCard guide={g} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <Card className="p-5">
+            <h2 id="tools" className="mb-3 text-sm font-semibold">
+              Works with
+            </h2>
+            {tools.length ? (
+              <ul className="space-y-1">
+                {tools.map((t) => (
+                  <li key={t.slug}>
+                    <Link
+                      href={`/tools/${t.slug}`}
+                      className="flex items-center gap-3 rounded-xl p-1.5 hover:bg-[var(--d-surface-2)]"
+                    >
+                      <ToolLogo name={t.name} className="size-9 text-xs" />
+                      <span>
+                        <span className="block text-sm font-medium">{t.name}</span>
+                        <span className="block text-xs text-[var(--d-faint)]">
+                          Open the tool guide
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[var(--d-muted)]">
+                We haven’t confirmed which tools this suits, so none are listed.
+              </p>
+            )}
+            <p className="mt-3 text-xs text-[var(--d-faint)]">
+              Only tools we have checked are listed. It may work in others too.
+            </p>
+          </Card>
+          <Card className="p-5 text-sm">
+            <h2 id="source" className="mb-3 font-semibold">
+              Source and review
+            </h2>
+            <dl className="space-y-2 text-[var(--d-muted)]">
+              <div>
+                <dt className="text-xs text-[var(--d-faint)]">Author</dt>
+                <dd>{prompt.author}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--d-faint)]">Origin</dt>
+                <dd>{prompt.originNote}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Tested</dt>
+                <dd>{tested ? "Yes" : "Not tested yet"}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>Last reviewed</dt>
+                <dd>
+                  {prompt.lastReviewedAt ? formatDate(prompt.lastReviewedAt) : "Not reviewed yet"}
+                </dd>
+              </div>
+            </dl>
+            <Link
+              href={report}
+              className="mt-3 inline-flex min-h-10 items-center underline decoration-[var(--d-border-strong)] underline-offset-4 hover:text-[var(--d-text)]"
+            >
+              Report a problem with this prompt
+            </Link>
+          </Card>
+        </aside>
       </div>
 
       {relatedWithTools.length ? (
-        <section aria-labelledby="related-heading" className="mt-14 border-t pt-8">
-          <h2
-            id="related-heading"
-            className="text-xl font-bold tracking-tight text-heading sm:text-2xl"
-          >
-            More prompts like this
-          </h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {relatedWithTools.map(({ prompt: p, names }, i) => (
-              <li key={p.slug} {...reveal(i)}>
-                <PromptCard prompt={p} toolNames={names} />
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="related-heading" className="border-t border-[var(--d-border)]">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+            <h2 id="related-heading" className="mb-5 text-2xl font-light tracking-tight">
+              More prompts like this
+            </h2>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {relatedWithTools.map(({ prompt: p, names }, i) => (
+                <li key={p.slug} {...reveal(i)}>
+                  <PromptCard prompt={p} toolNames={names} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       ) : null}
-    </Container>
+    </>
   );
 }

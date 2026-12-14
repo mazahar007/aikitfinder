@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LockIcon } from "lucide-react";
 
 import { useAuthDialog, type AuthPrompt } from "@/components/auth/auth-provider";
@@ -35,12 +35,7 @@ type Outcome = { key: string } & (
   | { status: "error"; message: string }
 );
 
-type State =
-  | { status: "idle" }
-  /** A query in the address without a request ID: wait for an explicit submit. */
-  | { status: "unsubmitted" }
-  | { status: "loading" }
-  | Outcome;
+type State = { status: "idle" } | { status: "loading" } | Outcome;
 
 const suggestions = ["make a video", "summarize", "code", "thumbnail", "automation"];
 const chip =
@@ -88,9 +83,14 @@ function ResultItem({ result }: { result: Result }) {
  * once and shows what comes back. The server decides whether the search may
  * run. Reloading repeats the same request ID, which the server treats as the
  * same search.
+ *
+ * A shared link or a plain form (`/search?q=…` without a request ID) gets a new
+ * request ID in place, so it shows results straight away. It still goes through
+ * the same server check, so it counts as one search toward the guest limit.
  */
 export function SearchExperience() {
   const params = useSearchParams();
+  const router = useRouter();
   const openAuth = useAuthDialog();
   const query = (params.get("q") ?? "")
     .replace(/\s+/g, " ")
@@ -103,6 +103,16 @@ export function SearchExperience() {
     : undefined;
 
   const submitted = Boolean(query) && UUID.test(rid);
+
+  // `?q=` without a request ID (a shared link, the header menu's search box):
+  // give it one, replacing the address so Back does not repeat it.
+  React.useEffect(() => {
+    if (!query || UUID.test(rid)) return;
+    const next = new URLSearchParams(params.toString());
+    next.set("q", query);
+    next.set("rid", crypto.randomUUID());
+    router.replace(`/search?${next.toString()}`, { scroll: false });
+  }, [query, rid, params, router]);
   const key = submitted ? `${rid}:${query}` : null;
   const [outcome, setOutcome] = React.useState<Outcome | null>(null);
   // The submission already sent, so a re-render or a tab change never sends it twice.
@@ -165,7 +175,7 @@ export function SearchExperience() {
   const state: State = !query
     ? { status: "idle" }
     : !key
-      ? { status: "unsubmitted" }
+      ? { status: "loading" }
       : outcome?.key === key
         ? outcome
         : { status: "loading" };
@@ -203,12 +213,6 @@ export function SearchExperience() {
             ))}
           </div>
         </div>
-      ) : null}
-
-      {state.status === "unsubmitted" ? (
-        <p className="mt-8 text-muted-foreground" role="status">
-          Press Search to look for “{query}”.
-        </p>
       ) : null}
 
       {state.status === "loading" ? (

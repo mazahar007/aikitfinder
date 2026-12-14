@@ -37,4 +37,4 @@ const darkDefault = JSON.stringify({
   directory: false,
   autoflow: products.autoflow.defaultTheme === "dark",
 });
-export const themeInitScript = `(function(){try{var p=location.pathname,r=/^\\/(${parentPaths.join("|")})(\\/|$)/,m=p==="/"||r.test(p)?"parent":/^\\/autoflow(\\/|$)/.test(p)?"autoflow":"directory",k=${keys},f=${darkDefault},s=localStorage.getItem(k[m]),d=s==="dark"||(s!=="light"&&(f[m]||(m==="directory"&&matchMedia("(prefers-color-scheme: dark)").matches))),e=document.documentElement;e.setAttribute("data-product",m);e.setAttribute("data-theme",d?"dark":"light")}catch(e){}})()`;
+export const themeInitScript = `(function(){try{var p=location.pathname,r=/^\\/(${parentPaths.join("|")})(\\/|$)/,m=p==="/"||r.test(p)?"parent":/^\\/autoflow\\//.test(p)?"autoflow":"directory",k=${keys},f=${darkDefault},s=localStorage.getItem(k[m]),d=s==="dark"||(s!=="light"&&(f[m]||(m==="directory"&&matchMedia("(prefers-color-scheme: dark)").matches))),e=document.documentElement;e.setAttribute("data-product",m);e.setAttribute("data-theme",d?"dark":"light")}catch(e){}})()`;

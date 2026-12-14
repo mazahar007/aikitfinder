@@ -223,6 +223,107 @@
   --shadow-hover-color: rgb(14 11 46 / 10%);
 }
 
+/*
+ * Shared site look (SiteChrome pages: the Directory, company, account-entry and
+ * AutoFlow landing pages). The token names stay the same so every live Directory
+ * component (filters, search, compare, cards) takes on the site package's palette:
+ * indigo night sky in dark, lilac paper in light, cyan for actions, violet for
+ * learning. Text/background pairings are AA in both themes.
+ */
+:root[data-product="directory"] {
+  color-scheme: light;
+
+  --brand: #0e0b2e;
+  --heading: #161236;
+  --on-brand: #cfcce6;
+  --on-brand-accent: #c4b5fd;
+  --logo-tile: #6d28d9;
+  --logo-spark: #f0abfc;
+  --zone: #151143;
+
+  --background: #f3effd;
+  --card: #ffffff;
+  --surface-subtle: #ece6fb;
+  --border: #ddd6f1;
+  --input: #8a85ad;
+  --overlay: rgb(14 11 46 / 45%);
+
+  --foreground: #161236;
+  --muted-foreground: #55507a;
+
+  --primary: #0e7490;
+  --primary-hover: #155e75;
+  --primary-foreground: #ffffff;
+  --primary-tint: #e3f6fa;
+  --ring: #0e7490;
+
+  --learn: #6d28d9;
+  --learn-foreground: #ffffff;
+  --learn-tint: #f1ebff;
+
+  --success: #047857;
+  --success-tint: #ecfdf5;
+  --warning: #b45309;
+  --warning-tint: #fffbeb;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --destructive-tint: #fef2f2;
+
+  --shadow-hover-color: rgb(40 20 90 / 14%);
+
+  --story-1: #ede7ff;
+  --story-2: #ddf6fb;
+  --story-3: #fdf0d8;
+  --story-4: #dcf7ec;
+}
+
+:root[data-product="directory"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --brand: #05050e;
+  --heading: #f4f2ff;
+  --on-brand: #b4aed6;
+  --on-brand-accent: #c4b5fd;
+  --logo-tile: #6d28d9;
+  --logo-spark: #f0abfc;
+  --zone: #151143;
+
+  --background: #0a0920;
+  --card: #141233;
+  --surface-subtle: #1b1840;
+  --border: #2a2752;
+  --input: #6e6a9c;
+  --overlay: rgb(5 4 18 / 62%);
+
+  --foreground: #f4f2ff;
+  --muted-foreground: #b4aed6;
+
+  --primary: #67e8f9;
+  --primary-hover: #a5f3fc;
+  --primary-foreground: #04232b;
+  --primary-tint: #10283c;
+  --ring: #67e8f9;
+
+  --learn: #c4b5fd;
+  --learn-foreground: #160f33;
+  --learn-tint: #221a4a;
+
+  --success: #6ee7b7;
+  --success-tint: #0b2a1f;
+  --warning: #fcd34d;
+  --warning-tint: #2b2207;
+  --destructive: #f87171;
+  --destructive-foreground: #0a0920;
+  --destructive-tint: #2e1215;
+
+  --shadow-hover-color: rgb(0 0 0 / 45%);
+
+  --story-1: #1e1a4b;
+  --story-2: #0c2a3a;
+  --story-3: #2a1f08;
+  --story-4: #0b2a1f;
+}
+
 /* AutoFlow AI: the darkest surfaces of the three, violet accents, studio feel. */
 :root[data-product="autoflow"],
 .akf-autoflow {

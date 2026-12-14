@@ -5,7 +5,7 @@ import { authStatus, RECOVERY_COOKIE, RECOVERY_WINDOW_SECONDS } from "@/lib/auth
 import { safeReturnPath } from "@/lib/auth/return-path";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-const RESET_PAGE = "/account/reset-password";
+const RESET_PAGE = "/reset-password";
 
 /**
  * Where the links in account emails land: confirm a new account, or open the

@@ -204,6 +204,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         <div className="mt-4">
           <SourcesList
             sources={guide.sources}
+            about={`Guide: ${guide.title}`}
             verification={guide.verification}
             lastVerifiedAt={guide.lastVerifiedAt}
             updatedAt={guide.updatedAt}
