@@ -42,13 +42,15 @@ const HERO = {
 };
 const ROUTES = [
   ["/", "parent"],
-  ["/about", "parent"],
-  ["/contact", "parent"],
-  ["/privacy", "parent"],
-  ["/terms", "parent"],
-  ["/editorial-policy", "parent"],
+  ["/about", "directory"],
+  ["/contact", "directory"],
+  ["/privacy", "directory"],
+  ["/terms", "directory"],
+  ["/editorial-policy", "directory"],
   ["/account", "parent"],
-  ["/account/reset-password", "parent"],
+  ["/reset-password", "directory"],
+  ["/login", "directory"],
+  ["/signup", "directory"],
   ["/directory", "directory"],
   ["/tools", "directory"],
   ["/tools/storyreel", "directory"],
@@ -62,7 +64,7 @@ const ROUTES = [
   ["/search?q=video", "directory"],
   ["/deals", "directory"],
   ["/voicehub", "directory"],
-  ["/autoflow", "autoflow"],
+  ["/autoflow", "directory"],
   ["/autoflow/app", "autoflow"],
   ["/autoflow/app/projects", "autoflow"],
   ["/autoflow/app/projects/sample", "autoflow"],
@@ -507,11 +509,12 @@ async function interactions(browser) {
     await page.waitForTimeout(700);
     const light = await page.evaluate(() => document.documentElement.dataset.theme);
     check(g, "theme switch changes the parent theme", light === "light", light);
-    await page.goto(BASE + "/autoflow");
+    // The AutoFlow landing page uses the shared site theme; the workspace keeps its own.
+    await page.goto(BASE + "/autoflow/app");
     await page.waitForTimeout(500);
     check(
       g,
-      "AutoFlow keeps its own (dark) theme",
+      "AutoFlow workspace keeps its own (dark) theme",
       (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark",
     );
     await page.goto(BASE + "/");
@@ -601,7 +604,7 @@ async function interactions(browser) {
     const g = "navigation directory";
     const { context, page, errors } = await open(browser, "/directory", VIEWPORTS.desktop);
     for (const [label, url] of [
-      ["Explore Tools", "/tools"],
+      ["Explore tools", "/tools"],
       ["Categories", "/categories"],
       ["Guides", "/guides"],
       ["Prompts", "/prompts"],
