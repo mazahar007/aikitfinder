@@ -6,9 +6,11 @@ import {
   getDeals,
   getGuides,
   getPrompts,
+  getSkills,
   getTools,
   getWorkflows,
 } from "@/lib/content/repository";
+import { SKILLS_SOURCE } from "@/lib/content/skills";
 
 const staticPaths = [
   "",
@@ -19,6 +21,7 @@ const staticPaths = [
   "/guides",
   "/prompts",
   "/workflows",
+  "/skills",
   "/about",
   "/contact",
   "/privacy",
@@ -34,13 +37,14 @@ const staticPaths = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!siteConfig.indexable) return [];
 
-  const [categories, tools, guides, workflows, deals, prompts] = await Promise.all([
+  const [categories, tools, guides, workflows, deals, prompts, skills] = await Promise.all([
     getAllCategories(),
     getTools(),
     getGuides(),
     getWorkflows(),
     getDeals(),
     getPrompts(),
+    getSkills(),
   ]);
   const real = <T extends { isSample: boolean }>(items: T[]) => items.filter((i) => !i.isSample);
   // Empty categories are thin pages: list a category only once it has a real tool.
@@ -79,6 +83,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: url(`/workflows/${w.slug}`),
       lastModified: w.updatedAt,
       priority: 0.7,
+    })),
+    ...skills.map((s) => ({
+      url: url(`/skills/${s.slug}`),
+      lastModified: SKILLS_SOURCE.checkedAt,
+      priority: 0.6,
     })),
   ];
 }

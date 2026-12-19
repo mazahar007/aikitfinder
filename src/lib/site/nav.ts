@@ -9,6 +9,7 @@ export const PRIMARY_NAV: NavLink[] = [
   { href: "/guides", label: "Guides" },
   { href: "/prompts", label: "Prompts" },
   { href: "/workflows", label: "Workflows" },
+  { href: "/skills", label: "Claude Skills" },
   { href: "/compare", label: "Compare" },
   { href: "/autoflow", label: "AutoFlow AI" },
 ];
@@ -22,7 +23,7 @@ export const NAV_GROUPS: { title: string; links: NavLink[] }[] = [
       { href: "/tools", label: "Explore tools", note: "Filter by price, level and platform" },
       { href: "/categories", label: "Categories", note: "Video, images, voice, writing, code…" },
       { href: "/compare", label: "Compare", note: "Up to four tools side by side" },
-      { href: "/search", label: "Search", note: "Tools, guides, prompts and workflows" },
+      { href: "/search", label: "Search", note: "Tools, guides, prompts, workflows and skills" },
     ],
   },
   {
@@ -31,6 +32,11 @@ export const NAV_GROUPS: { title: string; links: NavLink[] }[] = [
       { href: "/guides", label: "Guides", note: "Step by step, with the result to expect" },
       { href: "/prompts", label: "Prompts", note: "Fill in the blanks and copy" },
       { href: "/workflows", label: "Workflows", note: "Chain tools into a process" },
+      {
+        href: "/skills",
+        label: "Claude Skills Hub",
+        note: "Official skills and how to install them",
+      },
     ],
   },
   {

@@ -2,6 +2,7 @@ import {
   getCategories,
   getGuides,
   getPrompts,
+  getSkills,
   getTools,
   getWorkflows,
 } from "@/lib/content/repository";
@@ -11,6 +12,7 @@ import {
   type MatchMode,
   type WeightedField,
 } from "@/lib/content/text-match";
+import { skillCategoryLabel } from "@/lib/content/skills";
 import {
   searchGroupOrder,
   type SearchResult,
@@ -24,12 +26,13 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
   const terms = queryTerms(query);
   if (terms.length === 0) return [];
 
-  const [tools, guides, workflows, categories, prompts] = await Promise.all([
+  const [tools, guides, workflows, categories, prompts, skills] = await Promise.all([
     getTools(),
     getGuides(),
     getWorkflows(),
     getCategories(),
     getPrompts(),
+    getSkills(),
   ]);
   // Strict matching first; if nothing matches, retry with relaxed matching.
   const strict = collect("strict");
@@ -168,6 +171,26 @@ export async function searchContent(query: string): Promise<SearchResult[]> {
           { text: workflow.summary, weight: 5 },
           { text: workflow.outcome, weight: 3 },
           { text: workflow.steps.map((s) => `${s.title} ${s.input} ${s.output}`), weight: 2 },
+        ]),
+      );
+    }
+
+    for (const skill of skills) {
+      push(
+        {
+          type: "skill",
+          title: skill.name,
+          description: skill.summary,
+          href: `/skills/${skill.slug}`,
+          context: skillCategoryLabel[skill.category],
+          isSample: false,
+        },
+        score([
+          { text: skill.name, weight: 10 },
+          { text: skill.slug, weight: 8 },
+          { text: skill.summary, weight: 5 },
+          { text: skill.useWhen, weight: 3 },
+          { text: [skill.plugin, "claude skill"], weight: 2 },
         ]),
       );
     }

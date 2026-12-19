@@ -16,6 +16,7 @@ import { sampleGuides } from "@/lib/content/sample/guides";
 import { sampleTools } from "@/lib/content/sample/tools";
 import { sampleWorkflows } from "@/lib/content/sample/workflows";
 import { promptVariables } from "@/lib/content/prompt-utils";
+import { skills, type Skill } from "@/lib/content/skills";
 import type { Category, Guide, Prompt, Tool, Workflow } from "@/lib/content/types";
 
 const published = <T extends { status: string }>(items: T[]) =>
@@ -243,4 +244,15 @@ export async function getRecentlyUpdated(limit = 6): Promise<RecentItem[]> {
     ...published(sampleWorkflows).map((item) => ({ type: "workflow" as const, item })),
   ];
   return items.sort((a, b) => byUpdatedDesc(a.item, b.item)).slice(0, limit);
+}
+
+// Claude skills ----------------------------------------------------------------
+
+/** Anthropic's official skills, from the checked copy in lib/content/skills.ts. */
+export async function getSkills(): Promise<Skill[]> {
+  return skills;
+}
+
+export async function getSkill(slug: string): Promise<Skill | undefined> {
+  return skills.find((s) => s.slug === slug);
 }

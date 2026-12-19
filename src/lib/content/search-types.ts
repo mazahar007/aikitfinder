@@ -5,7 +5,7 @@
 import type { SkillLevel } from "@/lib/content/types";
 
 export type SearchResultType =
-  "tool" | "guide" | "workflow" | "prompt" | "setting" | "troubleshooting";
+  "tool" | "guide" | "workflow" | "prompt" | "skill" | "setting" | "troubleshooting";
 
 export type SearchResult = {
   type: SearchResultType;
@@ -24,6 +24,7 @@ export const searchGroupOrder: { type: SearchResultType; label: string }[] = [
   { type: "guide", label: "Guides" },
   { type: "workflow", label: "Workflows" },
   { type: "prompt", label: "Prompts" },
+  { type: "skill", label: "Claude skills" },
   { type: "setting", label: "Settings explained" },
   { type: "troubleshooting", label: "Troubleshooting" },
 ];
